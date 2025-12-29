@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Infinity Menu Generator</title>
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/variables.css">
+  <style>
+    body {
+      font-family: var(--font-primary);
+      background: var(--light);
+      min-height: 100vh;
+    }
+
+    .admin-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: var(--spacing-lg);
+    }
+
+    .admin-header {
+      background: linear-gradient(135deg, var(--primary), #A0522D);
+      color: var(--white);
+      padding: var(--spacing-xl);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--spacing-xl);
+      text-align: center;
+    }
+
+    .admin-header h1 {
+      font-size: var(--text-2xl);
+      margin-bottom: var(--spacing-xs);
+    }
+
+    .admin-header p {
+      opacity: 0.9;
+    }
+
+    .admin-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-xl);
+      margin-bottom: var(--spacing-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .admin-card h2 {
+      font-size: var(--text-xl);
+      margin-bottom: var(--spacing-lg);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 2px solid var(--light);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-sm);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--spacing-md);
+    }
+
+    @media (max-width: 640px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: var(--spacing-sm);
+      color: var(--dark);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: var(--spacing-md);
+      border: 2px solid var(--gray-light);
+      border-radius: var(--radius-md);
+      font-size: var(--text-base);
+      transition: border-color var(--transition-fast);
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-md) var(--spacing-xl);
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: #A0522D;
+    }
+
+    .btn-danger {
+      background: var(--error);
+      color: var(--white);
+    }
+
+    .btn-danger:hover {
+      background: #C0392B;
+    }
+
+    .btn-sm {
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-size: var(--text-sm);
+    }
+
+    .token-result {
+      background: var(--light);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      margin-top: var(--spacing-lg);
+      display: none;
+    }
+
+    .token-result.visible {
+      display: block;
+    }
+
+    .token-value {
+      font-family: var(--font-mono);
+      font-size: var(--text-lg);
+      background: var(--white);
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      border: 2px dashed var(--primary);
+      word-break: break-all;
+      margin: var(--spacing-md) 0;
+    }
+
+    .token-url {
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+      color: var(--gray);
+      word-break: break-all;
+    }
+
+    .copy-btn {
+      background: var(--secondary);
+      color: var(--dark);
+      padding: var(--spacing-sm) var(--spacing-md);
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: var(--spacing-md);
+    }
+
+    .copy-btn:hover {
+      background: #DAA520;
+    }
+
+    .tokens-list {
+      margin-top: var(--spacing-lg);
+    }
+
+    .token-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--spacing-md);
+      background: var(--light);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--spacing-sm);
+    }
+
+    .token-item-info {
+      flex: 1;
+    }
+
+    .token-item-name {
+      font-weight: 600;
+    }
+
+    .token-item-meta {
+      font-size: var(--text-sm);
+      color: var(--gray);
+    }
+
+    .token-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+
+    .token-status.active {
+      background: rgba(39, 174, 96, 0.1);
+      color: var(--success);
+    }
+
+    .token-status.expired {
+      background: rgba(231, 76, 60, 0.1);
+      color: var(--error);
+    }
+
+    .token-status.master {
+      background: rgba(210, 105, 30, 0.1);
+      color: var(--primary);
+    }
+
+    .access-denied {
+      text-align: center;
+      padding: var(--spacing-2xl);
+    }
+
+    .access-denied-icon {
+      font-size: 4rem;
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+    }
+
+    .stat-card {
+      background: var(--light);
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: var(--text-sm);
+      color: var(--gray);
+    }
+
+    .log-entry {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border-left: 3px solid var(--gray-light);
+      margin-bottom: var(--spacing-sm);
+      font-size: var(--text-sm);
+    }
+
+    .log-entry.success {
+      border-left-color: var(--success);
+    }
+
+    .log-entry.error {
+      border-left-color: var(--error);
+    }
+
+    .log-time {
+      color: var(--gray);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <!-- Access Denied -->
+  <div id="accessDenied" class="access-denied hidden">
+    <div class="access-denied-icon">🔒</div>
+    <h1>Acceso Restringido</h1>
+    <p>Necesitas un token maestro para acceder al panel de administración.</p>
+  </div>
+
+  <!-- Admin Panel -->
+  <div id="adminPanel" class="admin-container hidden">
+    <header class="admin-header">
+      <h1>🔐 Panel de Administración</h1>
+      <p>Gestión de tokens para Infinity Menu Generator</p>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="statMaster">1</div>
+        <div class="stat-label">Tokens Master</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statActive">0</div>
+        <div class="stat-label">Tokens Activos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statExpired">0</div>
+        <div class="stat-label">Tokens Expirados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statMenus">0</div>
+        <div class="stat-label">Menús Generados</div>
+      </div>
+    </div>
+
+    <!-- Generate Token -->
+    <div class="admin-card">
+      <h2>🎫 Generar Nuevo Token</h2>
+
+      <form id="tokenForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nombre del Cliente</label>
+            <input type="text" id="clientName" class="form-input" placeholder="Ej: Chef Carlos" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Duración</label>
+            <select id="tokenDuration" class="form-select">
+              <option value="24">24 horas</option>
+              <option value="48" selected>48 horas</option>
+              <option value="168">7 días</option>
+              <option value="720">30 días</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group hidden" id="customDurationGroup">
+          <label class="form-label">Horas personalizadas</label>
+          <input type="number" id="customDuration" class="form-input" placeholder="Número de horas" min="1">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Descripción (opcional)</label>
+          <input type="text" id="tokenDescription" class="form-input" placeholder="Ej: Token para demo en Café Vistacentro">
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          🔑 Generar Token
+        </button>
+      </form>
+
+      <div id="tokenResult" class="token-result">
+        <h3>✅ Token Generado</h3>
+        <div id="generatedToken" class="token-value"></div>
+        <p class="token-url">URL: <span id="generatedUrl"></span></p>
+        <button class="copy-btn" id="copyTokenBtn">📋 Copiar Token</button>
+        <button class="copy-btn" id="copyUrlBtn">🔗 Copiar URL</button>
+      </div>
+    </div>
+
+    <!-- Active Tokens -->
+    <div class="admin-card">
+      <h2>📋 Tokens Activos</h2>
+      <div id="tokensList" class="tokens-list">
+        <!-- Tokens rendered here -->
+      </div>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="admin-card">
+      <h2>📝 Registro de Actividad</h2>
+      <div id="activityLog">
+        <!-- Log entries rendered here -->
+      </div>
+    </div>
+
+    <!-- GitHub Config -->
+    <div class="admin-card">
+      <h2>⚙️ Configuración GitHub</h2>
+
+      <div class="form-group">
+        <label class="form-label">Personal Access Token</label>
+        <input type="password" id="githubToken" class="form-input" placeholder="ghp_xxxxxxxxxxxx">
+        <small style="color: var(--gray); font-size: 12px; margin-top: 4px; display: block;">
+          El token se guarda localmente y nunca se envía a servidores externos.
+        </small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Propietario/Organización</label>
+          <input type="text" id="githubOwner" class="form-input" placeholder="AugeDigital" value="AugeDigital">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Branch por defecto</label>
+          <input type="text" id="githubBranch" class="form-input" placeholder="main" value="main">
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="saveGithubConfig">
+        💾 Guardar Configuración
+      </button>
+    </div>
+
+    <!-- Export Data -->
+    <div class="admin-card">
+      <h2>📊 Exportar Datos</h2>
+      <p style="color: var(--gray); margin-bottom: var(--spacing-lg);">
+        Descarga los registros de configuraciones generadas.
+      </p>
+      <button class="btn btn-primary" id="exportCsvBtn">
+        📄 Exportar CSV
+      </button>
+      <button class="btn btn-primary" id="exportJsonBtn" style="margin-left: var(--spacing-sm);">
+        📦 Exportar JSON
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // State
+      let tokens = { master: [], clients: [] };
+      let activityLog = [];
+
+      // DOM Elements
+      const accessDenied = document.getElementById('accessDenied');
+      const adminPanel = document.getElementById('adminPanel');
+      const tokenForm = document.getElementById('tokenForm');
+      const tokenResult = document.getElementById('tokenResult');
+      const tokensList = document.getElementById('tokensList');
+
+      /**
+       * Initialize admin panel
+       */
+      function init() {
+        const urlToken = new URLSearchParams(window.location.search).get('token');
+
+        if (!urlToken || !urlToken.startsWith('MASTER-')) {
+          accessDenied.classList.remove('hidden');
+          return;
+        }
+
+        adminPanel.classList.remove('hidden');
+        loadTokens();
+        loadActivityLog();
+        loadGithubConfig();
+        updateStats();
+        setupEventListeners();
+      }
+
+      /**
+       * Load tokens from localStorage
+       */
+      function loadTokens() {
+        try {
+          const saved = localStorage.getItem('infinityMenu_tokens');
+          if (saved) {
+            tokens = JSON.parse(saved);
+          } else {
+            // Initialize with default master token
+            tokens = {
+              master: [{
+                token: 'MASTER-INFINITY-2024',
+                owner: 'Admin',
+                created: new Date().toISOString(),
+                expires: null,
+                description: 'Token maestro principal'
+              }],
+              clients: []
+            };
+            saveTokens();
+          }
+        } catch (e) {
+          console.error('Error loading tokens:', e);
+        }
+
+        renderTokens();
+      }
+
+      /**
+       * Save tokens to localStorage
+       */
+      function saveTokens() {
+        localStorage.setItem('infinityMenu_tokens', JSON.stringify(tokens));
+      }
+
+      /**
+       * Load activity log
+       */
+      function loadActivityLog() {
+        try {
+          const saved = localStorage.getItem('infinityMenu_activityLog');
+          if (saved) {
+            activityLog = JSON.parse(saved);
+          }
+        } catch (e) {
+          console.error('Error loading activity log:', e);
+        }
+
+        renderActivityLog();
+      }
+
+      /**
+       * Save activity log
+       */
+      function saveActivityLog() {
+        // Keep only last 100 entries
+        if (activityLog.length > 100) {
+          activityLog = activityLog.slice(-100);
+        }
+        localStorage.setItem('infinityMenu_activityLog', JSON.stringify(activityLog));
+      }
+
+      /**
+       * Add log entry
+       */
+      function addLogEntry(message, type = 'info') {
+        activityLog.push({
+          time: new Date().toISOString(),
+          message,
+          type
+        });
+        saveActivityLog();
+        renderActivityLog();
+      }
+
+      /**
+       * Load GitHub config
+       */
+      function loadGithubConfig() {
+        const saved = localStorage.getItem('infinityMenu_githubConfig');
+        if (saved) {
+          const config = JSON.parse(saved);
+          document.getElementById('githubToken').value = config.token || '';
+          document.getElementById('githubOwner').value = config.owner || 'AugeDigital';
+          document.getElementById('githubBranch').value = config.branch || 'main';
+        }
+      }
+
+      /**
+       * Setup event listeners
+       */
+      function setupEventListeners() {
+        // Token form
+        tokenForm.addEventListener('submit', handleGenerateToken);
+
+        // Duration selector
+        document.getElementById('tokenDuration').addEventListener('change', (e) => {
+          document.getElementById('customDurationGroup').classList.toggle('hidden', e.target.value !== 'custom');
+        });
+
+        // Copy buttons
+        document.getElementById('copyTokenBtn').addEventListener('click', () => {
+          copyToClipboard(document.getElementById('generatedToken').textContent);
+        });
+
+        document.getElementById('copyUrlBtn').addEventListener('click', () => {
+          copyToClipboard(document.getElementById('generatedUrl').textContent);
+        });
+
+        // GitHub config
+        document.getElementById('saveGithubConfig').addEventListener('click', saveGithubSettings);
+
+        // Export buttons
+        document.getElementById('exportCsvBtn').addEventListener('click', () => {
+          if (typeof Storage !== 'undefined') {
+            Storage.exportCSV();
+          }
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          if (typeof Storage !== 'undefined') {
+            Storage.exportJSON();
+          }
+        });
+      }
+
+      /**
+       * Handle token generation
+       */
+      function handleGenerateToken(e) {
+        e.preventDefault();
+
+        const clientName = document.getElementById('clientName').value.trim();
+        const durationSelect = document.getElementById('tokenDuration').value;
+        const customDuration = document.getElementById('customDuration').value;
+        const description = document.getElementById('tokenDescription').value.trim();
+
+        let hours = parseInt(durationSelect);
+        if (durationSelect === 'custom') {
+          hours = parseInt(customDuration) || 48;
+        }
+
+        // Generate token
+        const token = generateToken(clientName, hours);
+
+        // Add to tokens list
+        tokens.clients.push({
+          token: token,
+          client: clientName,
+          created: new Date().toISOString(),
+          expires: new Date(Date.now() + hours * 60 * 60 * 1000).toISOString(),
+          description: description || `Token para ${clientName}`
+        });
+
+        saveTokens();
+        renderTokens();
+        updateStats();
+
+        // Show result
+        const baseUrl = window.location.href.replace('/admin/', '/').split('?')[0];
+        document.getElementById('generatedToken').textContent = token;
+        document.getElementById('generatedUrl').textContent = `${baseUrl}?token=${token}`;
+        tokenResult.classList.add('visible');
+
+        // Add to activity log
+        addLogEntry(`Token generado para ${clientName} (${hours}h)`, 'success');
+
+        // Reset form
+        tokenForm.reset();
+      }
+
+      /**
+       * Generate unique token
+       */
+      function generateToken(clientName, hours) {
+        const prefix = 'CLIENT';
+        const slug = clientName.substring(0, 8).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+        const duration = hours + 'h';
+
+        return `${prefix}-${slug}-${random}-${duration}`;
+      }
+
+      /**
+       * Render tokens list
+       */
+      function renderTokens() {
+        const now = new Date();
+
+        // Combine master and client tokens
+        const allTokens = [
+          ...tokens.master.map(t => ({ ...t, type: 'master' })),
+          ...tokens.clients.map(t => ({ ...t, type: 'client' }))
+        ];
+
+        if (allTokens.length === 0) {
+          tokensList.innerHTML = '<p style="color: var(--gray); text-align: center;">No hay tokens registrados.</p>';
+          return;
+        }
+
+        tokensList.innerHTML = allTokens.map(t => {
+          const isExpired = t.expires && new Date(t.expires) < now;
+          const statusClass = t.type === 'master' ? 'master' : (isExpired ? 'expired' : 'active');
+          const statusText = t.type === 'master' ? 'Maestro' : (isExpired ? 'Expirado' : 'Activo');
+
+          const expiresText = t.expires
+            ? `Expira: ${new Date(t.expires).toLocaleString()}`
+            : 'Sin expiración';
+
+          return `
+            <div class="token-item">
+              <div class="token-item-info">
+                <div class="token-item-name">
+                  ${t.client || t.owner}
+                  <span class="token-status ${statusClass}">${statusText}</span>
+                </div>
+                <div class="token-item-meta">
+                  ${t.token.substring(0, 20)}... | ${expiresText}
+                </div>
+              </div>
+              ${t.type !== 'master' ? `
+                <button class="btn btn-danger btn-sm" data-revoke="${t.token}">
+                  Revocar
+                </button>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        // Add revoke handlers
+        tokensList.querySelectorAll('[data-revoke]').forEach(btn => {
+          btn.addEventListener('click', () => revokeToken(btn.dataset.revoke));
+        });
+      }
+
+      /**
+       * Revoke a token
+       */
+      function revokeToken(token) {
+        if (!confirm('¿Estás seguro de revocar este token?')) return;
+
+        tokens.clients = tokens.clients.filter(t => t.token !== token);
+        saveTokens();
+        renderTokens();
+        updateStats();
+        addLogEntry(`Token revocado: ${token.substring(0, 15)}...`, 'error');
+      }
+
+      /**
+       * Render activity log
+       */
+      function renderActivityLog() {
+        const logContainer = document.getElementById('activityLog');
+
+        if (activityLog.length === 0) {
+          logContainer.innerHTML = '<p style="color: var(--gray);">No hay actividad registrada.</p>';
+          return;
+        }
+
+        // Show last 20 entries
+        const recent = activityLog.slice(-20).reverse();
+
+        logContainer.innerHTML = recent.map(entry => `
+          <div class="log-entry ${entry.type}">
+            <span class="log-time">${new Date(entry.time).toLocaleString()}</span>
+            - ${entry.message}
+          </div>
+        `).join('');
+      }
+
+      /**
+       * Update stats
+       */
+      function updateStats() {
+        const now = new Date();
+
+        document.getElementById('statMaster').textContent = tokens.master.length;
+
+        const activeClients = tokens.clients.filter(t => new Date(t.expires) > now).length;
+        document.getElementById('statActive').textContent = activeClients;
+
+        const expiredClients = tokens.clients.filter(t => new Date(t.expires) <= now).length;
+        document.getElementById('statExpired').textContent = expiredClients;
+
+        // Count menus from configurations
+        try {
+          const configs = JSON.parse(localStorage.getItem('infinityMenu_configurations') || '[]');
+          document.getElementById('statMenus').textContent = configs.length;
+        } catch (e) {
+          document.getElementById('statMenus').textContent = '0';
+        }
+      }
+
+      /**
+       * Save GitHub settings
+       */
+      function saveGithubSettings() {
+        const config = {
+          token: document.getElementById('githubToken').value,
+          owner: document.getElementById('githubOwner').value,
+          branch: document.getElementById('githubBranch').value
+        };
+
+        localStorage.setItem('infinityMenu_githubConfig', JSON.stringify(config));
+        addLogEntry('Configuración de GitHub actualizada', 'success');
+        alert('Configuración guardada correctamente');
+      }
+
+      /**
+       * Copy text to clipboard
+       */
+      function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('¡Copiado al portapapeles!');
+        }).catch(() => {
+          // Fallback
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          alert('¡Copiado al portapapeles!');
+        });
+      }
+
+      // Initialize
+      init();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="{{PRIMARY_COLOR}}">
+  <title>{{RESTAURANT_NAME}} - Menú Digital</title>
+  <meta name="description" content="Menú digital de {{RESTAURANT_NAME}}. Haz tu pedido fácilmente.">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="{{RESTAURANT_NAME}} - Menú Digital">
+  <meta property="og:description" content="Haz tu pedido fácilmente desde tu celular">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="images/logo.webp">
+  <link rel="apple-touch-icon" href="images/logo.webp">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Google Analytics (if configured) -->
+  {{GA4_SCRIPT}}
+</head>
+<body>
+  <div id="app">
+    <!-- App renders here via JavaScript -->
+    <div class="loading-screen">
+      <div class="loading-spinner"></div>
+      <p>Cargando menú...</p>
+    </div>
+  </div>
+
+  <!-- Config -->
+  <script>
+    window.MENU_CONFIG = {
+      restaurant: "{{RESTAURANT_NAME}}",
+      whatsapp: "{{WHATSAPP}}",
+      openTime: "{{OPEN_TIME}}",
+      closeTime: "{{CLOSE_TIME}}",
+      prepTime: {{PREP_TIME}},
+      mainDishLimit: {{MAIN_DISH_LIMIT}},
+      sidesLimit: {{SIDES_LIMIT}},
+      primaryColor: "{{PRIMARY_COLOR}}",
+      secondaryColor: "{{SECONDARY_COLOR}}",
+      companies: {{COMPANIES_JSON}}
+    };
+  </script>
+
+  <!-- Menu Script -->
+  <script src="js/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinity Menu Generator</title>
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/generator.css">
+</head>
+<body>
+  <!-- Loading State -->
+  <div id="loadingState" class="loading-state">
+    <div class="spinner"></div>
+    <h1 class="loading-state__title">Verificando acceso...</h1>
+  </div>
+
+  <!-- Access Denied State -->
+  <div id="accessDenied" class="access-denied hidden">
+    <div class="access-denied__icon">🔒</div>
+    <h1 class="access-denied__title">Acceso Restringido</h1>
+    <p id="accessDeniedMessage" class="access-denied__message">
+      Necesitas un token válido para acceder al generador.
+    </p>
+    <a href="mailto:contacto@augedigital.com.mx" class="btn btn--primary">
+      Solicitar Acceso
+    </a>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app-container hidden">
+    <!-- Form Section -->
+    <div class="form-wrapper">
+      <header class="header">
+        <h1 class="header__logo">🍽️ Infinity Menu Generator</h1>
+        <p class="header__subtitle">Crea menús digitales profesionales en minutos</p>
+      </header>
+
+      <main class="main-content">
+        <form id="menuForm" novalidate>
+
+          <!-- SECCIÓN A: Información Básica -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">📋</span>
+              <h2 class="form-section__title">Información Básica</h2>
+            </div>
+
+            <div class="form-group">
+              <label for="restaurantName" class="form-label form-label--required">
+                Nombre del Restaurante
+              </label>
+              <input
+                type="text"
+                id="restaurantName"
+                name="restaurantName"
+                class="form-input"
+                placeholder="Ej: Café Vistacentro"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="whatsapp" class="form-label form-label--required">
+                WhatsApp
+              </label>
+              <div class="input-group">
+                <span class="input-group__icon">📱</span>
+                <input
+                  type="tel"
+                  id="whatsapp"
+                  name="whatsapp"
+                  class="form-input"
+                  placeholder="(81) 1234-5678"
+                  maxlength="14"
+                  required
+                >
+              </div>
+              <span class="form-hint">10 dígitos sin código de país</span>
+            </div>
+
+            <div class="form-group">
+              <label for="ga4Id" class="form-label">
+                Google Analytics 4 ID
+                <span class="tooltip">
+                  <span class="tooltip__trigger">?</span>
+                  <span class="tooltip__content">ID de medición de GA4 (opcional)</span>
+                </span>
+              </label>
+              <input
+                type="text"
+                id="ga4Id"
+                name="ga4Id"
+                class="form-input"
+                placeholder="G-XXXXXXXXXX"
+              >
+            </div>
+          </section>
+
+          <!-- SECCIÓN B: Empresas con Descuento -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🏢</span>
+              <h2 class="form-section__title">Empresas con Descuento</h2>
+            </div>
+
+            <div class="form-group">
+              <div id="companiesContainer" class="radio-group">
+                <label class="radio-item">
+                  <input type="radio" name="defaultCompany" value="Empresa 1">
+                  <input type="text" class="form-input" placeholder="Nombre de empresa 1" data-company-input>
+                </label>
+                <label class="radio-item">
+                  <input type="radio" name="defaultCompany" value="Empresa 2">
+                  <input type="text" class="form-input" placeholder="Nombre de empresa 2" data-company-input>
+                </label>
+                <label class="radio-item">
+                  <input type="radio" name="defaultCompany" value="Empresa 3">
+                  <input type="text" class="form-input" placeholder="Nombre de empresa 3" data-company-input>
+                </label>
+              </div>
+              <button type="button" id="addCompanyBtn" class="btn btn--add" style="margin-top: var(--spacing-md);">
+                + Agregar empresa
+              </button>
+            </div>
+          </section>
+
+          <!-- SECCIÓN C: Horarios -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🕐</span>
+              <h2 class="form-section__title">Horarios</h2>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md);">
+              <div class="form-group">
+                <label for="openTime" class="form-label form-label--required">
+                  Horario Apertura
+                </label>
+                <select id="openTime" name="openTime" class="form-select" required>
+                  <!-- Generado por JS -->
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="closeTime" class="form-label form-label--required">
+                  Horario Cierre
+                </label>
+                <select id="closeTime" name="closeTime" class="form-select" required>
+                  <!-- Generado por JS -->
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prepTime" class="form-label form-label--required">
+                Tiempo mínimo de preparación (minutos)
+              </label>
+              <input
+                type="number"
+                id="prepTime"
+                name="prepTime"
+                class="form-input"
+                value="20"
+                min="5"
+                max="120"
+                required
+              >
+            </div>
+          </section>
+
+          <!-- SECCIÓN D: Platillos Principales -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🍳</span>
+              <h2 class="form-section__title">Platillos Principales</h2>
+            </div>
+
+            <div id="mainDishesContainer" class="items-container">
+              <!-- Items dinámicos -->
+            </div>
+
+            <button type="button" class="btn btn--add" data-add-item="mainDishes" style="margin-top: var(--spacing-md);">
+              + Agregar platillo principal
+            </button>
+
+            <div class="form-group" style="margin-top: var(--spacing-lg);">
+              <label for="mainDishLimit" class="form-label">
+                Límite de platillos principales por pedido
+              </label>
+              <input
+                type="number"
+                id="mainDishLimit"
+                name="mainDishLimit"
+                class="form-input"
+                value="3"
+                min="1"
+                max="10"
+              >
+            </div>
+          </section>
+
+          <!-- SECCIÓN E: Croissants -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🥐</span>
+              <h2 class="form-section__title">Croissants</h2>
+            </div>
+
+            <p class="form-hint" style="margin-bottom: var(--spacing-md);">
+              Los croissants pueden ser platillo principal en pedidos matutinos
+            </p>
+
+            <div id="croissantsContainer" class="items-container">
+              <!-- Items dinámicos -->
+            </div>
+
+            <button type="button" class="btn btn--add" data-add-item="croissants" style="margin-top: var(--spacing-md);">
+              + Agregar croissant
+            </button>
+          </section>
+
+          <!-- SECCIÓN F: Postres -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🍰</span>
+              <h2 class="form-section__title">Postres</h2>
+            </div>
+
+            <div id="dessertsContainer" class="items-container">
+              <!-- Items dinámicos -->
+            </div>
+
+            <button type="button" class="btn btn--add" data-add-item="desserts" style="margin-top: var(--spacing-md);">
+              + Agregar postre
+            </button>
+          </section>
+
+          <!-- SECCIÓN G: Bebidas Calientes -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">☕</span>
+              <h2 class="form-section__title">Bebidas Calientes</h2>
+            </div>
+
+            <div id="hotDrinksContainer" class="items-container">
+              <!-- Items dinámicos -->
+            </div>
+
+            <button type="button" class="btn btn--add" data-add-item="hotDrinks" style="margin-top: var(--spacing-md);">
+              + Agregar bebida caliente
+            </button>
+          </section>
+
+          <!-- SECCIÓN G2: Bebidas Frías -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🧊</span>
+              <h2 class="form-section__title">Bebidas Frías</h2>
+            </div>
+
+            <div id="coldDrinksContainer" class="items-container">
+              <!-- Items dinámicos -->
+            </div>
+
+            <button type="button" class="btn btn--add" data-add-item="coldDrinks" style="margin-top: var(--spacing-md);">
+              + Agregar bebida fría
+            </button>
+          </section>
+
+          <!-- SECCIÓN H: Secundarios/Guarniciones -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🥗</span>
+              <h2 class="form-section__title">Secundarios / Guarniciones</h2>
+            </div>
+
+            <div id="sidesContainer" class="items-container">
+              <!-- Items dinámicos -->
+            </div>
+
+            <button type="button" class="btn btn--add" data-add-item="sides" style="margin-top: var(--spacing-md);">
+              + Agregar secundario
+            </button>
+
+            <div class="form-group" style="margin-top: var(--spacing-lg);">
+              <label for="sidesLimit" class="form-label">
+                Límite de secundarios por pedido
+              </label>
+              <input
+                type="number"
+                id="sidesLimit"
+                name="sidesLimit"
+                class="form-input"
+                value="5"
+                min="1"
+                max="10"
+              >
+            </div>
+          </section>
+
+          <!-- SECCIÓN I: Sugerencias Futuras -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">💡</span>
+              <h2 class="form-section__title">Sugerencias Futuras</h2>
+            </div>
+
+            <p class="form-hint" style="margin-bottom: var(--spacing-md);">
+              Selecciona categorías que te gustaría agregar en el futuro
+            </p>
+
+            <div class="checkbox-group">
+              <label class="checkbox-item">
+                <input type="checkbox" name="suggestions" value="tacos">
+                🌮 Tacos
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="suggestions" value="hamburguesas">
+                🍔 Hamburguesas
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="suggestions" value="pizza">
+                🍕 Pizza
+              </label>
+              <label class="checkbox-item">
+                <input type="checkbox" name="suggestions" value="sushi">
+                🍣 Sushi
+              </label>
+            </div>
+
+            <div class="form-group" style="margin-top: var(--spacing-md);">
+              <label for="customSuggestion" class="form-label">
+                Otra sugerencia
+              </label>
+              <input
+                type="text"
+                id="customSuggestion"
+                name="customSuggestion"
+                class="form-input"
+                placeholder="Escribe tu sugerencia..."
+              >
+            </div>
+          </section>
+
+          <!-- SECCIÓN J: Colores y Branding -->
+          <section class="form-section">
+            <div class="form-section__header">
+              <span class="form-section__icon">🎨</span>
+              <h2 class="form-section__title">Colores y Branding</h2>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Color Primario</label>
+              <div class="color-picker-group">
+                <input
+                  type="color"
+                  id="primaryColor"
+                  name="primaryColor"
+                  class="color-picker"
+                  value="#D2691E"
+                >
+                <span id="primaryColorValue" class="color-value">#D2691E</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Color Secundario</label>
+              <div class="color-picker-group">
+                <input
+                  type="color"
+                  id="secondaryColor"
+                  name="secondaryColor"
+                  class="color-picker"
+                  value="#FFD700"
+                >
+                <span id="secondaryColorValue" class="color-value">#FFD700</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Logo del Restaurante</label>
+              <div class="file-upload" data-upload="logo">
+                <div class="file-upload__icon">📷</div>
+                <p class="file-upload__text">
+                  <strong>Arrastra tu logo aquí</strong> o haz clic para seleccionar
+                </p>
+                <p class="form-hint">JPG, PNG o WebP. Máx 2MB</p>
+                <input type="file" id="logoUpload" name="logo" accept="image/jpeg,image/png,image/webp">
+              </div>
+              <div id="logoPreview" class="file-preview hidden">
+                <img src="" alt="Logo preview" class="file-preview__image">
+                <div class="file-preview__info">
+                  <span class="file-preview__name"></span>
+                  <span class="file-preview__size"></span>
+                </div>
+                <button type="button" class="file-preview__remove" data-remove="logo">✕</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Action Bar -->
+          <div class="action-bar">
+            <div class="action-bar__status">
+              <span class="action-bar__status-dot"></span>
+              <span id="statusText">Listo para generar</span>
+            </div>
+            <div class="action-bar__buttons">
+              <button type="button" id="saveBtn" class="btn btn--outline">
+                💾 Guardar Borrador
+              </button>
+              <button type="submit" id="generateBtn" class="btn btn--primary btn--lg">
+                🚀 Generar y Publicar
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </main>
+    </div>
+
+    <!-- Preview Panel -->
+    <aside class="preview-panel">
+      <div class="preview-panel__header">
+        <h2 class="preview-panel__title">Vista Previa</h2>
+        <p class="preview-panel__subtitle">iPhone 14 Pro (375px)</p>
+      </div>
+      <div class="preview-frame">
+        <div class="preview-frame__device" id="previewContent">
+          <!-- Preview content rendered here -->
+          <div style="padding: 20px; text-align: center; color: #7F8C8D;">
+            <p style="font-size: 48px; margin-bottom: 16px;">📱</p>
+            <p>Completa el formulario para ver la vista previa</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Mobile Preview Toggle -->
+  <div class="preview-toggle">
+    <button type="button" id="mobilePreviewBtn" class="preview-toggle__btn">
+      👁️
+    </button>
+  </div>
+
+  <!-- Mobile Preview Modal -->
+  <div id="previewModal" class="preview-modal">
+    <button type="button" class="preview-modal__close" id="closePreviewModal">✕</button>
+    <div class="preview-modal__content" id="mobilePreviewContent">
+      <!-- Preview content cloned here -->
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/form.js"></script>
+  <script src="js/preview.js"></script>
+  <script src="js/image-optimizer.js"></script>
+  <script src="js/github-api.js"></script>
+  <script src="js/storage.js"></script>
+</body>
+</html>
